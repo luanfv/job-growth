@@ -12,15 +12,19 @@ npm run db:up
 npm run start:dev
 ```
 
-API: http://localhost:3000. Swagger: http://localhost:3000/docs.
+API: http://localhost:3000. Swagger: http://localhost:3000/swagger
 
 O `@nestjs/config` carrega o arquivo `.env`. Variáveis definidas no ambiente
 têm prioridade. O `.env.example` contém os nomes e valores de desenvolvimento.
 
 O Dockerfile utiliza a imagem oficial PostgreSQL 18. O Compose configura as
 credenciais pelo `.env`, publica o banco em `localhost` e mantém os dados em um
-volume persistente. Após a primeira inicialização, alterar as credenciais no
-`.env` não altera os usuários ou bancos já existentes no volume.
+volume persistente.
+
+O banco fica acessível em `127.0.0.1:5433` (configurável por `DB_PORT`),
+para permitir que outros projetos utilizem a porta padrão `5432`.
+Após a primeira inicialização, alterar as credenciais no `.env` não altera
+os usuários ou bancos já existentes no volume.
 
 ```bash
 npm run db:logs

@@ -11,7 +11,7 @@ async function bootstrap() {
     .setVersion('1.0')
     .build();
 
-  SwaggerModule.setup('docs', app, () =>
+  SwaggerModule.setup('swagger', app, () =>
     SwaggerModule.createDocument(app, swaggerConfig),
   );
 
