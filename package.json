@@ -20,7 +20,10 @@
     "test:cov": "npm test -- --coverage",
     "db:up": "docker compose up -d --build postgres",
     "db:down": "docker compose down",
-    "db:logs": "docker compose logs -f postgres"
+    "db:logs": "docker compose logs -f postgres",
+    "migration:run": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
+    "migration:revert": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js",
+    "test:integration": "DAILY_TEST_DATABASE=1 npm test -- --runInBand daily.integration"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.2",
