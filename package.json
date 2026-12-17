@@ -19,7 +19,9 @@
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
     "migration:run": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
-    "migration:revert": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js"
+    "migration:revert": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js",
+    "pretest": "node --eval \"require('node:fs').rmSync('dist/test', { recursive: true, force: true })\"",
+    "test": "tsc -p tsconfig.test.json && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.2",
@@ -34,10 +36,13 @@
     "typeorm": "^1.1.4"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.7.2",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "jest": "^30.5.2",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
     "prettier": "^3.4.2",

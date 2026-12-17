@@ -4,6 +4,7 @@
 
 ## Organização e nomenclatura
 
+- Coloque cada arquivo de teste no mesmo diretório do arquivo que ele testa e mantenha o nome base. Use `.spec.ts` para testes unitários, como `daily-date.vo.spec.ts`, e `.int.spec.ts` para testes de integração, como `create-daily.service.int.spec.ts`.
 - Escreva os testes em inglês e cubra as regras de negócio e os critérios de aceite. Use a cobertura para identificar lacunas.
 - Use um `describe` principal por arquivo, com o nome da classe seguido do tipo de teste, como em `DailyAggregate unit tests`.
 - Se a classe tiver mais de um método público, agrupe os cenários em um `describe` por método, identificado pelo nome do método.
@@ -19,7 +20,7 @@
 
 - Escreva testes de integração para todos os serviços de `application` e `infra`. Monte-os com `Test.createTestingModule` do NestJS.
 - No `describe` principal, crie o módulo em `beforeAll` para reutilizar a instância em todos os testes do arquivo. Use `beforeEach` quando cada teste precisar de uma instância nova. Feche o módulo no hook correspondente (`afterAll` ou `afterEach`).
-- Crie um builder de teste para cada agregado. Use-o para gerar instâncias válidas com dados ajustáveis por cenário.
+- Crie uma classe builder de teste para cada agregado, com valores padrão válidos e métodos encadeáveis para configurar cada campo. Finalize a criação com `build()`.
 - Substitua dependências externas, como clientes HTTP e bancos de dados, por stubs. Nessas chamadas, verifique os dados enviados pelo código sob teste.
 - Consulte [Verificação](verification.md#cenários-da-alteração) para selecionar os cenários que precisam de verificações adicionais, como migrations em um banco de teste.
 
@@ -120,20 +121,45 @@ import {
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-function buildDaily(
-  overrides: Partial<Parameters<typeof DailyAggregate.create>[0]> = {},
-) {
-  const result = DailyAggregate.create({
-    date: '2026-12-17',
-    today: '2026-12-17',
-    now: new Date('2026-12-17T15:00:00.000Z'),
+export class DailyAggregateBuilder {
+  private readonly input: Parameters<typeof DailyAggregate.create>[0] = {
+    date: '2026-12-16',
+    today: '2026-12-16',
+    now: new Date('2026-12-17T01:00:00.000Z'),
     rating: 'GOOD',
     description: 'Reviewed the plan',
-    ...overrides,
-  });
+  };
 
-  if (result.kind === 'failure') throw new Error(result.error.message);
-  return result.value;
+  withDate(date: string): this {
+    this.input.date = date;
+    return this;
+  }
+
+  withToday(today: string): this {
+    this.input.today = today;
+    return this;
+  }
+
+  withNow(now: Date): this {
+    this.input.now = new Date(now.getTime());
+    return this;
+  }
+
+  withRating(rating: string): this {
+    this.input.rating = rating;
+    return this;
+  }
+
+  withDescription(description: string | null): this {
+    this.input.description = description;
+    return this;
+  }
+
+  build(): DailyAggregate {
+    const result = DailyAggregate.create(this.input);
+    if (result.kind === 'failure') throw result.error;
+    return result.value;
+  }
 }
 
 describe('TypeormDailyRepository integration tests', () => {
@@ -157,7 +183,7 @@ describe('TypeormDailyRepository integration tests', () => {
 
   describe('WHEN a Daily has no description', () => {
     it('SHOULD send the Daily data with a null description to TypeORM', async () => {
-      const daily = buildDaily({ description: null });
+      const daily = new DailyAggregateBuilder().withDescription(null).build();
 
       await module.get(TypeormDailyRepository).insert(daily);
 
