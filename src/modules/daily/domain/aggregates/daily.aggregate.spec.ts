@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
 import { DailyAggregate } from './daily.aggregate.ts';
 import { DailyDateVO } from '../vos/daily-date.vo.ts';
+import { DailyDescriptionVO } from '../vos/daily-description.vo.ts';
 import { DailyRatingVO } from '../vos/daily-rating.vo.ts';
 import { DailyAggregateBuilder } from './daily.aggregate.test-builder.ts';
 
@@ -67,24 +68,31 @@ describe('DailyAggregate unit tests', () => {
   });
 
   describe('WHEN reconstructing a stored aggregate', () => {
-    it('SHOULD keep the stored identity', () => {
+    it('SHOULD keep the stored identity and description', () => {
       const original = new DailyAggregateBuilder()
         .withRating('AWESOME')
         .build();
       const date = DailyDateVO.create({ value: original.date });
       const rating = DailyRatingVO.create({ value: original.rating });
+      const description = DailyDescriptionVO.create({
+        value: original.description,
+      });
       if (date.kind === 'failure') throw date.error;
       if (rating.kind === 'failure') throw rating.error;
+      if (description.kind === 'failure') throw description.error;
       const restored = new DailyAggregate({
         id: original.id,
         date: date.value,
         rating: rating.value,
-        description: original.description,
+        description: description.value,
         createdAt: original.createdAt.getTime(),
         updatedAt: original.updatedAt.getTime(),
       });
 
-      expect(restored.id).toBe(original.id);
+      expect(restored).toMatchObject({
+        id: original.id,
+        description: original.description,
+      });
     });
   });
 

@@ -3,13 +3,14 @@ import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
 import { Result } from '../../../../shared/result.ts';
 import { DailyError } from '../daily.error.ts';
 import { DailyDateVO } from '../vos/daily-date.vo.ts';
+import { DailyDescriptionVO } from '../vos/daily-description.vo.ts';
 import { DailyRatingVO } from '../vos/daily-rating.vo.ts';
 
 type DailyProps = {
   readonly id: string;
   readonly date: DailyDateVO;
   readonly rating: DailyRatingVO;
-  readonly description: string | null;
+  readonly description: DailyDescriptionVO;
   readonly createdAt: number;
   readonly updatedAt: number;
 };
@@ -53,22 +54,17 @@ export class DailyAggregate {
     if (ratingResult.kind === 'failure')
       return Result.failure(ratingResult.error);
     const rating = ratingResult.value;
-    const description = input.description?.trim() || null;
-    if (description !== null && Array.from(description).length > 5000) {
-      return Result.failure(
-        new DailyError(
-          'O relato deve ter no máximo 5.000 caracteres.',
-          ErrorCodeEnum.DAILY_DESCRIPTION_TOO_LONG,
-          'description',
-        ),
-      );
-    }
+    const descriptionResult = DailyDescriptionVO.create({
+      value: input.description,
+    });
+    if (descriptionResult.kind === 'failure')
+      return Result.failure(descriptionResult.error);
     return Result.success(
       new DailyAggregate({
         id: randomUUID(),
         date,
         rating,
-        description,
+        description: descriptionResult.value,
         createdAt: input.now.getTime(),
         updatedAt: input.now.getTime(),
       }),
@@ -85,7 +81,7 @@ export class DailyAggregate {
     return this._props.rating.value;
   }
   get description(): string | null {
-    return this._props.description;
+    return this._props.description.value;
   }
   get createdAt(): Date {
     return new Date(this._props.createdAt);
