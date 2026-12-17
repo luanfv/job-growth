@@ -38,7 +38,6 @@ Selecione os testes conforme a alteração e verifique os comportamentos abaixo.
 | Integração             | Resposta completa no sucesso, erros 400/422/409, erro interno 500 genérico, Swagger coerente, concorrência e aplicação/reversão de migrations                                                             |
 | Presenter              | Sucesso convertido em DTO; membros de ErrorCodeEnum usam status e mensagem fornecida; código ausente ou desconhecido retorna 500 com “Ocorreu um erro inesperado”; output obrigatório ausente retorna 500 |
 
-Use `npm test -- --runInBand <arquivo>` para testes unitários selecionados.
-Para integração, use `npm run test:integration -- --runInBand` com PostgreSQL
-configurado. Sem `DAILY_TEST_DATABASE=1`, a suíte de integração é ignorada no
-comando padrão de testes.
+Siga as convenções em [Testes automatizados](automated-tests.md) para escrever os
+testes. Use um PostgreSQL de teste para verificar restrições do banco, concorrência
+na persistência e aplicação ou reversão de migrations.
