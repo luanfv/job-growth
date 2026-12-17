@@ -1,6 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { ErrorRequestHandler } from 'express';
-import { ErrorCodeEnum } from '../../shared/error-code.enum.ts';
+import { HttpErrorCodeEnum } from './http-error-code.enum.ts';
 import { HttpPresenter } from './http.presenter.ts';
 
 export function configureHttp(app: NestExpressApplication): void {
@@ -17,7 +17,7 @@ export function configureHttp(app: NestExpressApplication): void {
       error.type === 'entity.parse.failed'
     ) {
       const result = new HttpPresenter().failure({
-        code: ErrorCodeEnum.INVALID_REQUEST,
+        code: HttpErrorCodeEnum.REQUEST_INVALID,
         message: 'A requisição deve conter um objeto JSON válido.',
       });
       response.status(result.status).json(result.body);

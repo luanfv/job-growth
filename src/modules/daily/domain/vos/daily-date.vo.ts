@@ -1,6 +1,5 @@
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
 import { Result } from '../../../../shared/result.ts';
-import { DailyError } from '../daily.error.ts';
+import { DailyError, DailyErrorCodeEnum } from '../daily.error.ts';
 
 export class DailyDateVO {
   private constructor(private readonly _value: string) {}
@@ -17,7 +16,7 @@ export class DailyDateVO {
       return Result.failure(
         new DailyError(
           'Informe uma data válida no formato YYYY-MM-DD.',
-          ErrorCodeEnum.INVALID_REQUEST,
+          DailyErrorCodeEnum.DATE_INVALID,
           'date',
         ),
       );

@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
 import { Result } from '../../../../shared/result.ts';
-import { DailyError } from '../daily.error.ts';
+import { DailyError, DailyErrorCodeEnum } from '../daily.error.ts';
 import { DailyDateVO } from '../vos/daily-date.vo.ts';
 import { DailyDescriptionVO } from '../vos/daily-description.vo.ts';
 import { DailyRatingVO } from '../vos/daily-rating.vo.ts';
@@ -45,7 +44,7 @@ export class DailyAggregate {
       return Result.failure(
         new DailyError(
           'A data deve estar entre hoje e os seis dias anteriores, inclusive.',
-          ErrorCodeEnum.DAILY_DATE_OUT_OF_RANGE,
+          DailyErrorCodeEnum.DATE_OUT_OF_RANGE,
           'date',
         ),
       );

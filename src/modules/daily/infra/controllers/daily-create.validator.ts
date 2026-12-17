@@ -1,12 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
-import { Result } from '../../../../shared/result.ts';
+import { HttpErrorCodeEnum } from '../../../../infra/http/http-error-code.enum.ts';
+import { Result, type ResultError } from '../../../../shared/result.ts';
 import { DailyDateVO } from '../../domain/vos/daily-date.vo.ts';
 import { DailyCreateControllerInput } from './daily-create.controller.input.ts';
 
+type DailyCreateValidationError = ResultError<HttpErrorCodeEnum> & {
+  readonly field?: string;
+};
+
 @Injectable()
 export class DailyCreateValidator {
-  validate(body: unknown): Result<DailyCreateControllerInput> {
+  validate(
+    body: unknown,
+  ): Result<DailyCreateControllerInput, DailyCreateValidationError> {
     if (body === null || typeof body !== 'object' || Array.isArray(body))
       return this.invalid('A requisição deve conter um objeto JSON válido.');
     const data = body as Record<string, unknown>;
@@ -49,9 +55,9 @@ export class DailyCreateValidator {
   private invalid(
     message: string,
     field?: string,
-  ): Result<DailyCreateControllerInput> {
+  ): Result<DailyCreateControllerInput, DailyCreateValidationError> {
     return Result.failure({
-      code: ErrorCodeEnum.INVALID_REQUEST,
+      code: HttpErrorCodeEnum.REQUEST_INVALID,
       message,
       field,
     });

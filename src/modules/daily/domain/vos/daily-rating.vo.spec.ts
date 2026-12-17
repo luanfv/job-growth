@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
+import { DailyErrorCodeEnum } from '../daily.error.ts';
 import { DailyRatingVO } from './daily-rating.vo.ts';
 
 describe('DailyRatingVO unit tests', () => {
@@ -18,7 +18,7 @@ describe('DailyRatingVO unit tests', () => {
   describe('WHEN the normalized rating is outside the allowed values', () => {
     it('SHOULD return a rating error', () => {
       expect(DailyRatingVO.create({ value: ' great ' }).error?.code).toBe(
-        ErrorCodeEnum.DAILY_RATING_INVALID,
+        DailyErrorCodeEnum.RATING_INVALID,
       );
     });
   });

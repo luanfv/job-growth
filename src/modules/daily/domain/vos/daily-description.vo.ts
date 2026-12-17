@@ -1,6 +1,5 @@
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
 import { Result } from '../../../../shared/result.ts';
-import { DailyError } from '../daily.error.ts';
+import { DailyError, DailyErrorCodeEnum } from '../daily.error.ts';
 
 export class DailyDescriptionVO {
   private constructor(private readonly _value: string | null) {}
@@ -13,7 +12,7 @@ export class DailyDescriptionVO {
       return Result.failure(
         new DailyError(
           'O relato deve ter no máximo 5.000 caracteres.',
-          ErrorCodeEnum.DAILY_DESCRIPTION_TOO_LONG,
+          DailyErrorCodeEnum.DESCRIPTION_TOO_LONG,
           'description',
         ),
       );

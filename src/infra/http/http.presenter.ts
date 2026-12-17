@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { ErrorCodeEnum } from '../../shared/error-code.enum.ts';
 import { Result, type ResultError } from '../../shared/result.ts';
+import { HttpErrorCodeEnum } from './http-error-code.enum.ts';
 
-type HttpError = ResultError & { readonly field?: string };
+type HttpError<TCode extends string = ErrorCodeEnum> = ResultError<TCode> & {
+  readonly field?: string;
+};
+type HttpFailure = HttpError<ErrorCodeEnum | HttpErrorCodeEnum>;
+
 export class HttpResponse<T> {
   constructor(
     readonly status: number,
@@ -23,7 +28,7 @@ export class HttpPresenter {
   ]);
 
   present<T extends object, TOutput>(
-    result: Result<T, HttpError>,
+    result: Result<T, HttpFailure>,
     input: { status: number; map: (value: T) => TOutput },
   ): HttpResponse<TOutput> {
     if (result.kind === 'failure') return this.failure(result.error);
@@ -31,14 +36,19 @@ export class HttpPresenter {
     return new HttpResponse(input.status, input.map(result.value));
   }
 
-  failure(error: HttpError | null): HttpResponse<never> {
-    const status = error?.code ? this.statuses.get(error.code) : undefined;
+  failure(error: HttpFailure | null): HttpResponse<never> {
+    const code =
+      error?.code === HttpErrorCodeEnum.REQUEST_INVALID
+        ? ErrorCodeEnum.INVALID_REQUEST
+        : error?.code;
+    const status = code ? this.statuses.get(code) : undefined;
     if (!error || status === undefined)
       return new HttpResponse<never>(500, {
+        code: ErrorCodeEnum.UNEXPECTED_ERROR,
         message: 'Ocorreu um erro inesperado',
       });
     return new HttpResponse<never>(status, {
-      code: error.code,
+      code,
       message: error.message,
       ...(error.field ? { field: error.field } : {}),
     });

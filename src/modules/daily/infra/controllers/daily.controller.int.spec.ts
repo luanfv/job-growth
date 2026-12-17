@@ -1,5 +1,6 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -14,6 +15,9 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { QueryFailedError } from 'typeorm';
 import { configureHttp } from '../../../../infra/http/configure-http.ts';
 import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
+import { Result } from '../../../../shared/result.ts';
+import { CreateDailyService } from '../../application/create-daily.service.ts';
+import { CreateDailyServiceErrorCodeEnum } from '../../application/create-daily.service.error.ts';
 import { DailyModule } from '../../daily.module.ts';
 import { DailyEntity } from '../repositories/daily.entity.ts';
 
@@ -48,6 +52,10 @@ describe('DailyController integration tests', () => {
       year: 'numeric',
     }).format(yesterday);
     validBody = { date, rating: ' good ', description: ' Reviewed the plan ' };
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -124,21 +132,28 @@ describe('DailyController integration tests', () => {
     );
   });
 
-  describe('WHEN the request contains an unsupported rating', () => {
-    it('SHOULD return a 422 domain error', async () => {
-      const response = await post(
-        JSON.stringify({ ...validBody, rating: 'GREAT' }),
-      );
+  describe('WHEN the request violates a Daily invariant', () => {
+    it.each([
+      ['date', '01/01/2000', ErrorCodeEnum.DAILY_DATE_OUT_OF_RANGE],
+      ['rating', 'GREAT', ErrorCodeEnum.DAILY_RATING_INVALID],
+      [
+        'description',
+        'a'.repeat(5001),
+        ErrorCodeEnum.DAILY_DESCRIPTION_TOO_LONG,
+      ],
+    ] as const)(
+      'SHOULD return a 422 response with the public code for %s',
+      async (field, value, code) => {
+        const response = await post(
+          JSON.stringify({ ...validBody, [field]: value }),
+        );
 
-      expect(response).toEqual({
-        status: 422,
-        body: {
-          code: ErrorCodeEnum.DAILY_RATING_INVALID,
-          message: expect.any(String),
-          field: 'rating',
-        },
-      });
-    });
+        expect(response).toEqual({
+          status: 422,
+          body: { code, message: expect.any(String), field },
+        });
+      },
+    );
   });
 
   describe('WHEN the database reports a duplicate Daily date', () => {
@@ -168,7 +183,32 @@ describe('DailyController integration tests', () => {
 
       expect(await post(JSON.stringify(validBody))).toEqual({
         status: 500,
-        body: { message: 'Ocorreu um erro inesperado' },
+        body: {
+          code: ErrorCodeEnum.UNEXPECTED_ERROR,
+          message: 'Ocorreu um erro inesperado',
+        },
+      });
+    });
+  });
+
+  describe('WHEN the service returns an unmapped error code', () => {
+    it('SHOULD return the default code and message', async () => {
+      jest
+        .spyOn(module.get(CreateDailyService), 'execute')
+        .mockResolvedValueOnce(
+          Result.failure({
+            code: 'UNMAPPED_CODE' as CreateDailyServiceErrorCodeEnum,
+            message: 'Internal error details',
+            field: 'date',
+          }),
+        );
+
+      expect(await post(JSON.stringify(validBody))).toEqual({
+        status: 500,
+        body: {
+          code: ErrorCodeEnum.UNEXPECTED_ERROR,
+          message: 'Ocorreu um erro inesperado',
+        },
       });
     });
   });

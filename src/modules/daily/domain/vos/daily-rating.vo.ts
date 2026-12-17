@@ -1,6 +1,5 @@
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
 import { Result } from '../../../../shared/result.ts';
-import { DailyError } from '../daily.error.ts';
+import { DailyError, DailyErrorCodeEnum } from '../daily.error.ts';
 
 export class DailyRatingVO {
   private constructor(private readonly _value: string) {}
@@ -11,7 +10,7 @@ export class DailyRatingVO {
       return Result.failure(
         new DailyError(
           'A avaliação deve ser AWFUL, BAD, OK, GOOD ou AWESOME.',
-          ErrorCodeEnum.DAILY_RATING_INVALID,
+          DailyErrorCodeEnum.RATING_INVALID,
           'rating',
         ),
       );

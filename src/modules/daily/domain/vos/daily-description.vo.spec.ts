@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
+import { DailyErrorCodeEnum } from '../daily.error.ts';
 import { DailyDescriptionVO } from './daily-description.vo.ts';
 
 describe('DailyDescriptionVO unit tests', () => {
@@ -26,7 +26,7 @@ describe('DailyDescriptionVO unit tests', () => {
       const result = DailyDescriptionVO.create({ value: '🚀'.repeat(5001) });
 
       expect(result.error).toMatchObject({
-        code: ErrorCodeEnum.DAILY_DESCRIPTION_TOO_LONG,
+        code: DailyErrorCodeEnum.DESCRIPTION_TOO_LONG,
         field: 'description',
       });
     });

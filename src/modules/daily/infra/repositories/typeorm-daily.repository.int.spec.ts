@@ -10,7 +10,7 @@ import {
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { QueryFailedError } from 'typeorm';
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
+import { DailyRepositoryErrorCodeEnum } from '../../application/daily.repository.ts';
 import { DailyEntity } from './daily.entity.ts';
 import { TypeormDailyRepository } from './typeorm-daily.repository.ts';
 import { DailyAggregateBuilder } from '../../domain/aggregates/daily.aggregate.test-builder.ts';
@@ -67,7 +67,7 @@ describe('TypeormDailyRepository integration tests', () => {
       );
 
       expect(result.error).toMatchObject({
-        code: ErrorCodeEnum.DAILY_DATE_ALREADY_EXISTS,
+        code: DailyRepositoryErrorCodeEnum.DATE_ALREADY_EXISTS,
         field: 'date',
       });
     });

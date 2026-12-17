@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
+import { DailyErrorCodeEnum } from '../daily.error.ts';
 import { DailyDateVO } from './daily-date.vo.ts';
 
 describe('DailyDateVO unit tests', () => {
@@ -16,7 +16,7 @@ describe('DailyDateVO unit tests', () => {
       'SHOULD reject %s',
       (value) => {
         expect(DailyDateVO.create({ value }).error?.code).toBe(
-          ErrorCodeEnum.INVALID_REQUEST,
+          DailyErrorCodeEnum.DATE_INVALID,
         );
       },
     );

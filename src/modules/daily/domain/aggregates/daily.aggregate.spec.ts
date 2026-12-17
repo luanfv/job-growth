@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
-import { ErrorCodeEnum } from '../../../../shared/error-code.enum.ts';
 import { DailyAggregate } from './daily.aggregate.ts';
+import { DailyErrorCodeEnum } from '../daily.error.ts';
 import { DailyDateVO } from '../vos/daily-date.vo.ts';
 import { DailyDescriptionVO } from '../vos/daily-description.vo.ts';
 import { DailyRatingVO } from '../vos/daily-rating.vo.ts';
@@ -30,7 +30,7 @@ describe('DailyAggregate unit tests', () => {
       it.each(['2026-12-09', '2026-12-17'])('SHOULD reject %s', (date) => {
         const result = DailyAggregate.create({ ...input, date });
 
-        expect(result.error?.code).toBe(ErrorCodeEnum.DAILY_DATE_OUT_OF_RANGE);
+        expect(result.error?.code).toBe(DailyErrorCodeEnum.DATE_OUT_OF_RANGE);
       });
     });
 
@@ -61,7 +61,7 @@ describe('DailyAggregate unit tests', () => {
         });
 
         expect(result.error?.code).toBe(
-          ErrorCodeEnum.DAILY_DESCRIPTION_TOO_LONG,
+          DailyErrorCodeEnum.DESCRIPTION_TOO_LONG,
         );
       });
     });
