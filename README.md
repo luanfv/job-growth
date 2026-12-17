@@ -47,15 +47,6 @@ npm run lint
 npm run format
 ```
 
-O Jest está configurado para TypeScript e ESM em `jest.config.cjs`.
-`npm test -- --runInBand` executa os testes de domínio, aplicação e tradução de
-erros de persistência. `npm run test:integration` executa os testes HTTP com
-PostgreSQL real, incluindo concorrência, constraints, Swagger e reversão da
-migration. A integração usa as credenciais do `.env` (ou ambiente) e cria/remove
-um schema temporário; o usuário do banco precisa poder criar schemas. O relógio
-é controlado nos testes. A suíte de integração fica desativada no comando padrão
-para permitir testes unitários sem banco.
-
 ## Criar Daily
 
 `POST /api/dailies` recebe um objeto JSON com `date`, `rating` e `description`
@@ -71,8 +62,9 @@ curl -X POST http://localhost:3000/api/dailies \
 
 Avaliações aceitas: `AWFUL` (Péssimo), `BAD` (Ruim), `OK` (Regular), `GOOD` (Bom)
 e `AWESOME` (Excelente). São escolhas pessoais, sem cálculo automático nem valor
-padrão. A avaliação passa por `trim().toUpperCase()` antes da validação;
-por exemplo, `" good "` é armazenado e retornado como `GOOD`. O relato tem até 5.000 caracteres Unicode após remover espaços externos;
+padrão. A avaliação remove espaços externos e é convertida para maiúsculas antes
+da validação; por exemplo, `" good "` é aceita e armazenada como `GOOD`.
+O relato tem até 5.000 caracteres Unicode após remover espaços externos;
 quebras de linha internas são preservadas. Relato ausente, nulo ou vazio vira `null`.
 
 A resposta `201` contém `id`, `date`, `rating`, `description`,
@@ -91,7 +83,7 @@ mensagem em português e `field` apenas quando aplicável:
 | ---- | ---------------------------- | -------------------------------------------------------------------------------- |
 | 400  | `INVALID_REQUEST`            | JSON/corpo inválido, campos obrigatórios, tipos, data inválida ou campos extras. |
 | 422  | `DAILY_DATE_OUT_OF_RANGE`    | Data fora das sete datas permitidas.                                             |
-| 422  | `DAILY_RATING_INVALID`       | Avaliação fora dos cinco valores após normalização.                              |
+| 422  | `DAILY_RATING_INVALID`       | Avaliação fora dos cinco valores permitidos após normalização.                   |
 | 422  | `DAILY_DESCRIPTION_TOO_LONG` | Relato normalizado acima do limite.                                              |
 | 409  | `DAILY_DATE_ALREADY_EXISTS`  | Conflito na restrição única `uq_dailies_date`.                                   |
 

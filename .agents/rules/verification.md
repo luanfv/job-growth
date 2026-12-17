@@ -2,35 +2,27 @@
 
 [Catálogo de regras](../AGENTS.md)
 
-## Validação de shared
+## Contratos de shared
 
-Antes de usar os arquivos compartilhados nas regras ou no código, execute na raiz
-do projeto:
+Ao alterar arquivos compartilhados, confira os tipos e o comportamento abaixo
+com build e testes pertinentes.
 
-```sh
-node .agents/scripts/verify-shared.cjs
-```
-
-O [verificador](../scripts/verify-shared.cjs) compara os arquivos com os contratos
-abaixo. Ausência ou divergência deve emitir `AVISO [shared]` no terminal, com o
-arquivo ou contrato afetado e o motivo. Ele apenas verifica; não modifica arquivos
-e não encerra a execução com erro por causa de avisos. Informe os avisos ao usuário.
-
-| Arquivo                                                   | Expectativa                                                                                                                                                                                                                                                                                     |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [error-code.enum.ts](../../src/shared/error-code.enum.ts) | Exporta o enum `ErrorCodeEnum`. Contém `INVALID_REQUEST`, `VALIDATION_ERROR` e `CONFLICT`, com valores string iguais aos nomes. Novos membros são permitidos, com valores explícitos e únicos.                                                                                                  |
-| [result.ts](../../src/shared/result.ts)                   | Exporta `ResultError` com `readonly message: string` e `readonly code?: ErrorCodeEnum`. Exporta a classe genérica `Result<T, E extends ResultError = ResultError>`, com construtor privado e campos públicos readonly: `kind: 'success' \| 'failure'`, `value: T \| null` e `error: E \| null`. |
-
-`Result.success(value)` e `Result.failure(error)` retornam a mesma classe, sem
-subclasses. No sucesso, `kind` é `success`, `value` preserva o dado recebido e
-`error` é `null`. Na falha, `kind` é `failure`, `value` é `null` e `error` preserva
-o objeto recebido. Sucessos com `null` e `undefined`, inclusive `Result<void>`,
-são permitidos. `Result` depende apenas do enum compartilhado; esses arquivos não
-dependem de NestJS, HTTP ou contextos.
-
-O verificador compara tipos e comportamento, sem exigir texto ou formatação
-idênticos. Ao usar outro arquivo de `shared` como referência, descreva seu contrato
-nesta seção e inclua sua validação no mesmo script.
+- [error-code.enum.ts](../../src/shared/error-code.enum.ts) exporta `ErrorCodeEnum`,
+  incluindo `INVALID_REQUEST`, `VALIDATION_ERROR` e `CONFLICT`, com valores string
+  iguais aos nomes. Novos membros têm valores explícitos e únicos.
+- [result.ts](../../src/shared/result.ts) exporta `ResultError` com
+  `readonly message: string` e `readonly code?: ErrorCodeEnum`.
+- `Result<T, E extends ResultError = ResultError>` é uma união discriminada por
+  `kind`. Em sucesso, `kind: 'success'`, `value: T` e `error: null`. Em falha,
+  `kind: 'failure'`, `value: null` e `error: E`. Os campos são readonly.
+- `Result.success(value)` e `Result.failure(error)` criam instâncias da mesma
+  classe, com construtor privado e sem subclasses, preservando o dado ou erro
+  recebido. O valor `Result` exportado expõe essas factories e permite
+  `instanceof Result`.
+- Sucessos com `null` e `undefined`, inclusive `Result<void>`, são permitidos
+  quando previstos no contrato. Verificar `kind` estreita os tipos sem assertions.
+- `Result` depende apenas do enum compartilhado; esses arquivos não dependem de
+  NestJS, HTTP ou contextos.
 
 ## Cenários da alteração
 

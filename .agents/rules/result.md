@@ -2,7 +2,7 @@
 
 [Catálogo de regras](../AGENTS.md) · [Exemplos](#exemplos)
 
-- Use somente a classe [Result](../../src/shared/result.ts) compartilhada nos casos de uso, factories de
+- Use somente o [Result](../../src/shared/result.ts) compartilhada nos casos de uso, factories de
   domínio e operações de persistência. Casos de uso retornam
   `Result<Output, E>` ou `Promise<Result<Output, E>>`, com instância da classe de
   output no sucesso. Operações sem dado de sucesso usam `Result.success(undefined)`.
@@ -15,9 +15,11 @@
   Exceções inesperadas continuam propagando.
 - Verifique a falha antes de consumir o sucesso ou executar efeitos. Ao mudar o
   tipo de sucesso, propague o erro com um novo `Result.failure(error)`.
-- A classe tem campos anuláveis: `kind` não estreita os tipos automaticamente.
-  Verifique o campo necessário antes de usá-lo. `null` e `undefined` só representam
-  sucesso quando previstos no contrato; ausência de um objeto obrigatório é erro interno.
+- `Result<T, E>` é uma união discriminada por `kind`: sucesso contém `value: T`
+  e `error: null`; falha contém `value: null` e `error: E`. Verifique `kind` antes
+  de consumir o resultado. Não acrescente verificações de null ou throws para
+  estados impossíveis pelo contrato. `null` e `undefined` só representam sucesso
+  quando previstos em `T`; preserve a proteção de outputs obrigatórios na fronteira HTTP.
 
 ## Exemplos
 
@@ -30,7 +32,7 @@ seguem a organização de camadas exemplificada em [Arquitetura](architecture.md
 ### `result.ts`
 
 Consulte a [implementação compartilhada de Result e ResultError](../../src/shared/result.ts).
-Use essa classe diretamente nos exemplos e no código; não crie outra implementação.
+Use esse contrato diretamente nos exemplos e no código; não crie outra implementação.
 
 ### `create-daily.service.ts`
 
@@ -70,12 +72,12 @@ export class CreateDailyService {
       today: `${part('year')}-${part('month')}-${part('day')}`,
       now,
     });
-    if (dailyResult.error !== null) return Result.failure(dailyResult.error);
+    if (dailyResult.kind === 'failure')
+      return Result.failure(dailyResult.error);
     const daily = dailyResult.value;
-    if (daily === null) throw new Error('Expected daily on success');
 
     const inserted = await this.repository.insert(daily);
-    if (inserted.error !== null) return Result.failure(inserted.error);
+    if (inserted.kind === 'failure') return Result.failure(inserted.error);
     return Result.success(
       new CreateDailyServiceOutput({
         id: daily.id,

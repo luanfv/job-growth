@@ -5,22 +5,29 @@ export type ResultError = {
   readonly message: string;
 };
 
-export class Result<T, E extends ResultError = ResultError> {
+type ResultKind = 'success' | 'failure';
+
+class ResultState<T, E extends ResultError, K extends ResultKind> {
   private constructor(
-    public readonly kind: 'success' | 'failure',
-    public readonly value: T | null,
-    public readonly error: E | null,
+    public readonly kind: K,
+    public readonly value: K extends 'success' ? T : null,
+    public readonly error: K extends 'failure' ? E : null,
   ) {}
 
   static success<T, E extends ResultError = ResultError>(
     value: T,
-  ): Result<T, E> {
-    return new Result<T, E>('success', value, null);
+  ): ResultState<T, E, 'success'> {
+    return new ResultState<T, E, 'success'>('success', value, null);
   }
 
   static failure<T = never, E extends ResultError = ResultError>(
     error: E,
-  ): Result<T, E> {
-    return new Result<T, E>('failure', null, error);
+  ): ResultState<T, E, 'failure'> {
+    return new ResultState<T, E, 'failure'>('failure', null, error);
   }
 }
+
+export type Result<T, E extends ResultError = ResultError> =
+  ResultState<T, E, 'success'> | ResultState<T, E, 'failure'>;
+
+export const Result = ResultState;

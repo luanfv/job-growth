@@ -153,14 +153,13 @@ export class DailyAggregate {
     input: DailyCreate,
   ): Result<DailyAggregate, DailyError | DailyDateInvalidError> {
     const dateResult = DailyDateVO.create({ value: input.date });
-    if (dateResult.error !== null) return Result.failure(dateResult.error);
+    if (dateResult.kind === 'failure') return Result.failure(dateResult.error);
     const date = dateResult.value;
-    if (date === null) throw new Error('Expected daily date on success');
 
     const todayResult = DailyDateVO.create({ value: input.today });
-    if (todayResult.error !== null) return Result.failure(todayResult.error);
+    if (todayResult.kind === 'failure')
+      return Result.failure(todayResult.error);
     const today = todayResult.value;
-    if (today === null) throw new Error('Expected current date on success');
     const earliest = new Date(`${today.value}T00:00:00.000Z`);
     earliest.setUTCDate(earliest.getUTCDate() - 6);
     if (
@@ -174,9 +173,9 @@ export class DailyAggregate {
       );
     }
     const ratingResult = DailyRatingVO.create({ value: input.rating });
-    if (ratingResult.error !== null) return Result.failure(ratingResult.error);
+    if (ratingResult.kind === 'failure')
+      return Result.failure(ratingResult.error);
     const rating = ratingResult.value;
-    if (rating === null) throw new Error('Expected daily rating on success');
     const description = input.description?.trim() || null;
     if (description !== null && Array.from(description).length > 5000) {
       return Result.failure(

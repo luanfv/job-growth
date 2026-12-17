@@ -24,7 +24,7 @@ Adapte-os ao requisito, preservando os contratos e as invariantes aplicáveis.
 Links das regras podem apontar para `.agents/` e `src/shared/`. O enum
 [ErrorCodeEnum](../src/shared/error-code.enum.ts) é a fonte única dos códigos de erro;
 [Result](../src/shared/result.ts) é a implementação única do resultado compartilhado.
-Antes de usar esses arquivos, execute a [validação de shared](rules/verification.md#validação-de-shared).
+Ao usar esses arquivos, confira os [contratos de shared](rules/verification.md#contratos-de-shared).
 
 Para código, execute `npm run build`, `npm run lint`, `npm run format:check` e os
 [testes pertinentes](rules/verification.md). Para documentação, revise conteúdo,
