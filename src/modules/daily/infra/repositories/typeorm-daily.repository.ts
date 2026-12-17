@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { Between, QueryFailedError, Repository } from 'typeorm';
 import { Result } from '../../../../shared/result.ts';
 import {
   DailyRepository,
   DailyRepositoryErrorCodeEnum,
+  type DailyDateRange,
+  type DailyRecord,
   type DailyRepositoryError,
 } from '../../application/daily.repository.ts';
 import { DailyAggregate } from '../../domain/aggregates/daily.aggregate.ts';
@@ -16,6 +18,31 @@ export class TypeormDailyRepository implements DailyRepository {
     @InjectRepository(DailyEntity)
     private readonly repository: Repository<DailyEntity>,
   ) {}
+
+  async findByDateRange({
+    startDate,
+    endDate,
+  }: DailyDateRange): Promise<Result<DailyRecord[]>> {
+    const from = startDate === '0000-12-31' ? '0001-12-31 BC' : startDate;
+    const dailies = await this.repository
+      .createQueryBuilder('daily')
+      .select('daily.id', 'id')
+      .addSelect(
+        `CASE WHEN daily.date = DATE '0001-12-31 BC'
+          THEN '0000-12-31'
+          ELSE to_char(CAST(daily.date AS timestamp), 'YYYY-MM-DD')
+        END`,
+        'date',
+      )
+      .addSelect('daily.rating', 'rating')
+      .addSelect('daily.description', 'description')
+      .addSelect('daily.createdAt', 'createdAt')
+      .addSelect('daily.updatedAt', 'updatedAt')
+      .where({ date: Between(from, endDate) })
+      .orderBy('daily.date', 'DESC')
+      .getRawMany<DailyRecord>();
+    return Result.success(dailies);
+  }
 
   async insert(
     daily: DailyAggregate,

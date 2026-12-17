@@ -50,7 +50,7 @@ export class HttpPresenter {
     return new HttpResponse<never>(status, {
       code,
       message: error.message,
-      ...(error.field ? { field: error.field } : {}),
+      ...(error.field !== undefined ? { field: error.field } : {}),
     });
   }
 }

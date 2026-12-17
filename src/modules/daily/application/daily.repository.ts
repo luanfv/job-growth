@@ -11,8 +11,26 @@ export type DailyRepositoryError = {
   readonly field: string;
 };
 
+export type DailyDateRange = {
+  readonly startDate: string;
+  readonly endDate: string;
+};
+
+export type DailyRecord = {
+  readonly id: string;
+  readonly date: string;
+  readonly rating: string;
+  readonly description: string | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+};
+
 export abstract class DailyRepository {
   abstract insert(
     daily: DailyAggregate,
   ): Promise<Result<void, DailyRepositoryError>>;
+
+  abstract findByDateRange(
+    range: DailyDateRange,
+  ): Promise<Result<DailyRecord[]>>;
 }

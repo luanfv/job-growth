@@ -74,7 +74,7 @@ registro, inclusive em cadastros retroativos. Os horários são gerados em UTC n
 mesmo instante. A data de trabalho e a avaliação são validadas pelos VOs
 `DailyDateVO` e `DailyRatingVO`. A entrada HTTP converte `DD/MM/YYYY` para
 `YYYY-MM-DD` antes de chamar a aplicação. A resposta retorna `date` em
-`YYYY-MM-DD`.
+`DD/MM/YYYY`.
 
 Erros retornam `{ "code": "...", "message": "...", "field": "..." }`, com
 mensagem em português e `field` apenas quando aplicável:
@@ -91,6 +91,14 @@ A entrada HTTP valida a estrutura antes da aplicação. O agregado valida as reg
 antes da inserção, de modo que erros `422` precedem conflitos `409`. A persistência
 faz apenas a inserção, sem consulta prévia de duplicidade. A restrição única
 garante uma única Daily mesmo em requisições simultâneas.
+
+## Listar Dailies
+
+`GET /api/dailies` aceita o parâmetro opcional `date` em `DD/MM/YYYY` para
+selecionar a semana. Se omitido, usa a data atual em `America/Sao_Paulo`.
+A resposta `200` retorna `start_date`, `end_date` e o campo `date` de cada
+registro em `DD/MM/YYYY`. Os campos `created_at` e `updated_at` usam ISO 8601 em
+UTC.
 
 ## Migrations
 

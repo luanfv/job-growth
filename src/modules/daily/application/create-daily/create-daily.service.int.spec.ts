@@ -9,7 +9,7 @@ import {
   jest,
 } from '@jest/globals';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { Result } from '../../../shared/result.ts';
+import { Result } from '../../../../shared/result.ts';
 import { CreateDailyServiceErrorCodeEnum } from './create-daily.service.error.ts';
 import { CreateDailyServiceInput } from './create-daily.service.input.ts';
 import { CreateDailyService } from './create-daily.service.ts';
@@ -17,7 +17,7 @@ import {
   DailyRepository,
   DailyRepositoryErrorCodeEnum,
   type DailyRepositoryError,
-} from './daily.repository.ts';
+} from '../daily.repository.ts';
 
 describe('CreateDailyService integration tests', () => {
   const now = new Date('2026-12-17T01:00:00.000Z');

@@ -1,18 +1,22 @@
 import { Injectable } from '@nestjs/common';
-import { Result } from '../../../shared/result.ts';
-import { DailyAggregate } from '../domain/aggregates/daily.aggregate.ts';
-import { DailyErrorCodeEnum, type DailyError } from '../domain/daily.error.ts';
+import { Result } from '../../../../shared/result.ts';
+import { DailyAggregate } from '../../domain/aggregates/daily.aggregate.ts';
+import {
+  DailyErrorCodeEnum,
+  type DailyError,
+} from '../../domain/daily.error.ts';
 import {
   DailyRepository,
   DailyRepositoryErrorCodeEnum,
   type DailyRepositoryError,
-} from './daily.repository.ts';
+} from '../daily.repository.ts';
 import {
   CreateDailyServiceErrorCodeEnum,
   type CreateDailyServiceError,
 } from './create-daily.service.error.ts';
 import { CreateDailyServiceInput } from './create-daily.service.input.ts';
 import { CreateDailyServiceOutput } from './create-daily.service.output.ts';
+import { saoPauloDate } from '../sao-paulo-date.ts';
 
 const createDailyErrorCodes: Record<
   DailyErrorCodeEnum | DailyRepositoryErrorCodeEnum,
@@ -38,19 +42,11 @@ export class CreateDailyService {
     input: CreateDailyServiceInput,
   ): Promise<Result<CreateDailyServiceOutput, CreateDailyServiceError>> {
     const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Sao_Paulo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(now);
-    const part = (type: string) =>
-      parts.find((item) => item.type === type)!.value;
     const created = DailyAggregate.create({
       date: input.date,
       rating: input.rating,
       description: input.description,
-      today: `${part('year')}-${part('month')}-${part('day')}`,
+      today: saoPauloDate(now),
       now,
     });
     if (created.kind === 'failure') {
