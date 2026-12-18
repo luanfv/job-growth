@@ -182,13 +182,13 @@ describe('DailyEditController integration tests', () => {
     const invalidDate = 'Informe uma data válida no formato DD/MM/YYYY.';
 
     it.each([
-      [undefined, invalidObject],
-      ['', invalidObject],
-      ['{', invalidObject],
-      ['null', invalidObject],
-      ['[]', invalidObject],
-      ['7', invalidObject],
-      ['{}', 'Informe ao menos um campo para editar a Daily.'],
+      [undefined, invalidObject, undefined],
+      ['', invalidObject, undefined],
+      ['{', invalidObject, undefined],
+      ['null', invalidObject, undefined],
+      ['[]', invalidObject, undefined],
+      ['7', invalidObject, undefined],
+      ['{}', 'Informe ao menos um campo para editar a Daily.', undefined],
       ['{"id":"123"}', 'O campo id não é permitido.', 'id'],
       [
         '{"created_at":null}',
@@ -219,7 +219,7 @@ describe('DailyEditController integration tests', () => {
       ['{"date":""}', invalidDate, 'date'],
     ])(
       'SHOULD return 400 for %j before reading the Daily',
-      async (body, message, field?: string) => {
+      async (body, message, field) => {
         const response = await patch(body);
 
         expect({ response, reads: transaction.mock.calls }).toEqual({

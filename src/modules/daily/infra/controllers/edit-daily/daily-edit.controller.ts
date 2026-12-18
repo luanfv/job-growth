@@ -11,19 +11,14 @@ import type { Request, Response } from 'express';
 import { emptyJsonBody } from '../../../../../infra/http/configure-http.ts';
 import { HttpPresenter } from '../../../../../infra/http/http.presenter.ts';
 import { ErrorCodeEnum } from '../../../../../shared/error-code.enum.ts';
+import { dailyNotFound } from '../../../application/daily-not-found.error.ts';
 import { EditDailyServiceErrorCodeEnum } from '../../../application/edit-daily/edit-daily.service.error.ts';
 import { EditDailyServiceInput } from '../../../application/edit-daily/edit-daily.service.input.ts';
 import { EditDailyService } from '../../../application/edit-daily/edit-daily.service.ts';
 import { BRAZILIAN_DATE_PATTERN } from '../brazilian-date.ts';
+import { validateDailyId } from '../daily-id.validator.ts';
 import { DailyEditControllerOutput } from './daily-edit.controller.output.ts';
 import { validateDailyEdit } from './daily-edit.validator.ts';
-
-const uuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const notFound = {
-  code: ErrorCodeEnum.DAILY_NOT_FOUND,
-  message: 'Daily não encontrada.',
-};
 
 const editDailyHttpErrorCodes: Record<
   EditDailyServiceErrorCodeEnum,
@@ -110,7 +105,7 @@ export class DailyEditController {
         code: { type: 'string', enum: [ErrorCodeEnum.DAILY_NOT_FOUND] },
         message: { type: 'string' },
       },
-      example: notFound,
+      example: dailyNotFound,
     },
   })
   @ApiResponse({
@@ -183,14 +178,15 @@ export class DailyEditController {
         response.status(failure.status).json(failure.body);
         return;
       }
-      if (id.length !== 36 || !uuidPattern.test(id)) {
-        const failure = this.presenter.failure(notFound);
+      const validatedId = validateDailyId(id);
+      if (validatedId.kind === 'failure') {
+        const failure = this.presenter.failure(validatedId.error);
         response.status(failure.status).json(failure.body);
         return;
       }
       const result = await this.service.execute(
         new EditDailyServiceInput({
-          id,
+          id: validatedId.value,
           date: validation.value.date,
           rating: validation.value.rating,
           description: validation.value.description,

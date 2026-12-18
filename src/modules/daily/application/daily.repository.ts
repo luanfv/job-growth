@@ -35,6 +35,8 @@ export abstract class DailyRepository {
     range: DailyDateRange,
   ): Promise<Result<DailyRecord[]>>;
 
+  abstract deleteById(id: string): Promise<Result<boolean>>;
+
   abstract updateById(
     id: string,
     edit: (daily: DailyAggregate) => Result<DailyAggregate, DailyError>,

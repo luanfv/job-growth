@@ -32,6 +32,14 @@ export class TypeormDailyRepository implements DailyRepository {
     return Result.success(dailies);
   }
 
+  async deleteById(id: string): Promise<Result<boolean>> {
+    const { affected } = await this.repository.delete(id);
+    if (affected !== 0 && affected !== 1) {
+      throw new Error('Expected deletion to affect zero or one Daily');
+    }
+    return Result.success(affected === 1);
+  }
+
   async updateById(
     id: string,
     edit: (daily: DailyAggregate) => Result<DailyAggregate, DailyError>,
