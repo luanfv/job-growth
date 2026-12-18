@@ -1,9 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { DailyAggregate } from './daily.aggregate.ts';
 import { DailyErrorCodeEnum } from '../daily.error.ts';
-import { DailyDateVO } from '../vos/daily-date.vo.ts';
-import { DailyDescriptionVO } from '../vos/daily-description.vo.ts';
-import { DailyRatingVO } from '../vos/daily-rating.vo.ts';
 import { DailyAggregateBuilder } from './daily.aggregate.test-builder.ts';
 
 describe('DailyAggregate unit tests', () => {
@@ -67,31 +64,55 @@ describe('DailyAggregate unit tests', () => {
     });
   });
 
-  describe('WHEN reconstructing a stored aggregate', () => {
-    it('SHOULD keep the stored identity and description', () => {
-      const original = new DailyAggregateBuilder()
-        .withRating('AWESOME')
-        .build();
-      const date = DailyDateVO.create({ value: original.date });
-      const rating = DailyRatingVO.create({ value: original.rating });
-      const description = DailyDescriptionVO.create({
-        value: original.description,
-      });
-      if (date.kind === 'failure') throw date.error;
-      if (rating.kind === 'failure') throw rating.error;
-      if (description.kind === 'failure') throw description.error;
-      const restored = new DailyAggregate({
-        id: original.id,
-        date: date.value,
-        rating: rating.value,
-        description: description.value,
-        createdAt: original.createdAt.getTime(),
-        updatedAt: original.updatedAt.getTime(),
-      });
+  describe('restore', () => {
+    describe('WHEN the record has already been edited', () => {
+      it('SHOULD preserve the stored record outside the creation window', () => {
+        const record = {
+          id: 'a8c7b61c-24c0-4c1d-91d9-9ea07dad623e',
+          date: '2026-12-23',
+          rating: 'AWESOME',
+          description: 'Reviewed the plan',
+          createdAt: new Date('2026-12-17T01:00:00.000Z'),
+          updatedAt: new Date('2027-01-15T15:00:00.000Z'),
+        };
 
-      expect(restored).toMatchObject({
-        id: original.id,
-        description: original.description,
+        expect(DailyAggregate.restore(record).value).toMatchObject(record);
+      });
+    });
+  });
+
+  describe('edit', () => {
+    const references = {
+      createdOn: '2026-12-16',
+      today: '2027-01-15',
+      now: new Date('2027-01-15T15:00:00.000Z'),
+    };
+
+    describe('WHEN a partial edit changes a value', () => {
+      it('SHOULD return the edited state without mutating the original', () => {
+        const daily = new DailyAggregateBuilder().build();
+        const result = daily.edit({ ...references, rating: ' ok ' });
+
+        expect({ before: daily, after: result.value }).toMatchObject({
+          before: { rating: 'GOOD', updatedAt: daily.createdAt },
+          after: {
+            id: daily.id,
+            date: daily.date,
+            rating: 'OK',
+            description: daily.description,
+            createdAt: daily.createdAt,
+            updatedAt: references.now,
+          },
+        });
+      });
+    });
+
+    describe('WHEN all provided values match after normalization', () => {
+      it('SHOULD return the same aggregate', () => {
+        const daily = new DailyAggregateBuilder().build();
+        const result = daily.edit({ ...references, rating: ' good ' });
+
+        expect(result.value).toBe(daily);
       });
     });
   });

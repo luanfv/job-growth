@@ -1,5 +1,6 @@
 import { Result } from '../../../shared/result.ts';
 import { DailyAggregate } from '../domain/aggregates/daily.aggregate.ts';
+import type { DailyError } from '../domain/daily.error.ts';
 
 export enum DailyRepositoryErrorCodeEnum {
   DATE_ALREADY_EXISTS = 'DATE_ALREADY_EXISTS',
@@ -33,4 +34,9 @@ export abstract class DailyRepository {
   abstract findByDateRange(
     range: DailyDateRange,
   ): Promise<Result<DailyRecord[]>>;
+
+  abstract updateById(
+    id: string,
+    edit: (daily: DailyAggregate) => Result<DailyAggregate, DailyError>,
+  ): Promise<Result<DailyAggregate | null, DailyError | DailyRepositoryError>>;
 }

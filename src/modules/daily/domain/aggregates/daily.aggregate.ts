@@ -70,6 +70,90 @@ export class DailyAggregate {
     );
   }
 
+  static restore(input: {
+    id: string;
+    date: string;
+    rating: string;
+    description: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }): Result<DailyAggregate, DailyError> {
+    const date = DailyDateVO.create({ value: input.date });
+    if (date.kind === 'failure') return Result.failure(date.error);
+    const rating = DailyRatingVO.create({ value: input.rating });
+    if (rating.kind === 'failure') return Result.failure(rating.error);
+    const description = DailyDescriptionVO.create({ value: input.description });
+    if (description.kind === 'failure')
+      return Result.failure(description.error);
+    return Result.success(
+      new DailyAggregate({
+        id: input.id,
+        date: date.value,
+        rating: rating.value,
+        description: description.value,
+        createdAt: input.createdAt.getTime(),
+        updatedAt: input.updatedAt.getTime(),
+      }),
+    );
+  }
+
+  edit(input: {
+    date?: string;
+    rating?: string;
+    description?: string | null;
+    createdOn: string;
+    today: string;
+    now: Date;
+  }): Result<DailyAggregate, DailyError> {
+    let { date, rating, description } = this._props;
+    if (input.date !== undefined) {
+      const parsed = DailyDateVO.create({ value: input.date });
+      if (parsed.kind === 'failure') return Result.failure(parsed.error);
+      const distance =
+        Date.parse(`${parsed.value.value}T00:00:00Z`) -
+        Date.parse(`${input.createdOn}T00:00:00Z`);
+      if (
+        Math.abs(distance) > 7 * 86_400_000 ||
+        parsed.value.value > input.today
+      ) {
+        return Result.failure(
+          new DailyError(
+            'A data deve estar entre sete dias antes e sete dias depois do dia de criação, inclusive, e não pode ser posterior a hoje em America/Sao_Paulo.',
+            DailyErrorCodeEnum.DATE_OUT_OF_RANGE,
+            'date',
+          ),
+        );
+      }
+      date = parsed.value;
+    }
+    if (input.rating !== undefined) {
+      const parsed = DailyRatingVO.create({ value: input.rating });
+      if (parsed.kind === 'failure') return Result.failure(parsed.error);
+      rating = parsed.value;
+    }
+    if (input.description !== undefined) {
+      const parsed = DailyDescriptionVO.create({ value: input.description });
+      if (parsed.kind === 'failure') return Result.failure(parsed.error);
+      description = parsed.value;
+    }
+    if (
+      date.value === this.date &&
+      rating.value === this.rating &&
+      description.value === this.description
+    ) {
+      return Result.success(this);
+    }
+    return Result.success(
+      new DailyAggregate({
+        ...this._props,
+        date,
+        rating,
+        description,
+        updatedAt: input.now.getTime(),
+      }),
+    );
+  }
+
   get id(): string {
     return this._props.id;
   }

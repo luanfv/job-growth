@@ -1,10 +1,19 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { ErrorRequestHandler } from 'express';
+import type { ErrorRequestHandler, json } from 'express';
 import { HttpErrorCodeEnum } from './http-error-code.enum.ts';
 import { HttpPresenter } from './http.presenter.ts';
 
+export const emptyJsonBody = Symbol('emptyJsonBody');
+
 export function configureHttp(app: NestExpressApplication): void {
-  app.useBodyParser('json', { strict: false });
+  const jsonOptions = {
+    strict: false,
+    verify(request, _response, buffer) {
+      if (buffer.length === 0)
+        Object.assign(request, { [emptyJsonBody]: true });
+    },
+  } satisfies NonNullable<Parameters<typeof json>[0]>;
+  app.useBodyParser('json', jsonOptions);
   const handleParseError: ErrorRequestHandler = (
     error: unknown,
     _request,

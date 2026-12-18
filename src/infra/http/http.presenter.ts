@@ -25,6 +25,7 @@ export class HttpPresenter {
     [ErrorCodeEnum.DAILY_RATING_INVALID, 422],
     [ErrorCodeEnum.DAILY_DESCRIPTION_TOO_LONG, 422],
     [ErrorCodeEnum.DAILY_DATE_ALREADY_EXISTS, 409],
+    [ErrorCodeEnum.DAILY_NOT_FOUND, 404],
   ]);
 
   present<T extends object, TOutput>(
